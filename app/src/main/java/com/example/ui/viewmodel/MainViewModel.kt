@@ -597,7 +597,7 @@ class MainViewModel(
       val project = projectRepo.getById(schedule.projectId)
       val msg = messageRepo.getById(schedule.messageId) ?: messageRepo.getDefaultOrFirst()
       if (msg != null) {
-        schedulerRepo.markTriggered(effectiveId, now)
+        schedulerRepo.markReminderPrepared(effectiveId, now)
         historyRepo.logEvent(
           projectId = schedule.projectId,
           eventType = ActivityEventType.SCHEDULER,
