@@ -63,6 +63,7 @@ A production-signed APK can be built from **Actions → Android Release APK → 
 - `ANDROID_KEYSTORE_BASE64`: Base64 encoding of the private upload keystore file.
 - `ANDROID_STORE_PASSWORD`: keystore password.
 - `ANDROID_KEY_PASSWORD`: upload-key password.
+- `ANDROID_KEY_ALIAS`: alias of the signing key inside the keystore (for example, `upload`).
 
 The workflow restores the keystore only on the ephemeral GitHub runner, runs the runtime-policy scan and unit tests, builds `assembleRelease`, uploads the APK as a 30-day artifact, and removes the temporary keystore. Never commit the keystore or put passwords in source code, issues, pull-request comments, or chat messages. Keep a secure offline backup of the keystore: losing it can prevent updates to an already published app.
 
