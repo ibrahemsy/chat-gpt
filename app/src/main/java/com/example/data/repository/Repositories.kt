@@ -227,12 +227,28 @@ class SchedulerRepository(private val scheduleDao: ScheduleDao) {
     scheduleDao.upsert(current.copy(isPaused = paused, nextRunAt = nextRun, updatedAt = now))
   }
 
+  /**
+   * A reminder being prepared is not a completed follow-up: the user still has
+   * to send it in ChatGPT. Move the next reminder forward without consuming a
+   * repetition. Repetitions are reserved for an explicitly confirmed send.
+   */
+  suspend fun markReminderPrepared(id: Long, now: Long) {
+    val current = scheduleDao.getById(id) ?: return
+    val nextRun =
+      if (current.enabled && !current.isPaused) {
+        now + current.intervalMinutes.coerceAtLeast(1) * 60_000L
+      } else {
+        null
+      }
+    scheduleDao.upsert(current.copy(nextRunAt = nextRun, updatedAt = now))
+  }
+
   suspend fun markTriggered(id: Long, now: Long) {
     val current = scheduleDao.getById(id) ?: return
     val newCount = current.completedRepetitions + 1
     val reachedLimit = current.maxRepetitions > 0 && newCount >= current.maxRepetitions
     val stillEnabled = current.enabled && !reachedLimit
-    val nextRun = if (stillEnabled && !current.isPaused) now + current.intervalMinutes * 60_000L else null
+    val nextRun = if (stillEnabled && !current.isPaused) now + current.intervalMinutes.coerceAtLeast(1) * 60_000L else null
     scheduleDao.upsert(
       current.copy(
         completedRepetitions = newCount,
