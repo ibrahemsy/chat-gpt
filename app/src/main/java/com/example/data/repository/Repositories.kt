@@ -401,22 +401,38 @@ class GitHubRepository(
     return try {
       val resp = oauthApi.pollDeviceToken(clientId = clientId.trim(), deviceCode = deviceCode)
       val body = resp.body()
-      if (resp.isSuccessful && body != null) {
-        val token = body.accessToken
-        if (!token.isNullOrBlank()) {
-          tokenStore.saveGitHubToken(token)
-          val userRes = api.getAuthenticatedUser()
-          val user = userRes.body()
-          prefs.saveGitHubAccountMeta(
-            username = user?.login ?: "GitHub OAuth User",
-            avatarUrl = user?.avatarUrl,
-            authMethod = "GitHub OAuth Device Flow",
-            scopes = body.scope ?: "repo, read:user",
+      if (!resp.isSuccessful || body == null) {
+        return Result.failure(Exception(formatHttpError(resp)))
+      }
+
+      val token = body.accessToken
+      if (token.isNullOrBlank()) {
+        // Device Flow may return authorization_pending / slow_down while the
+        // user is still approving the request. Keep the polling state intact.
+        return Result.success(body)
+      }
+
+      val previous = tokenStore.getGitHubToken()
+      try {
+        tokenStore.saveGitHubToken(token)
+        val userRes = api.getAuthenticatedUser()
+        val user = userRes.body()
+        if (!userRes.isSuccessful || user == null || user.login.isBlank()) {
+          restorePreviousToken(previous)
+          return Result.failure(
+            Exception("GitHub issued a token but account verification failed (HTTP ${userRes.code()}).")
           )
         }
+        prefs.saveGitHubAccountMeta(
+          username = user.login,
+          avatarUrl = user.avatarUrl,
+          authMethod = "GitHub OAuth Device Flow",
+          scopes = body.scope ?: "repo, read:user",
+        )
         Result.success(body)
-      } else {
-        Result.failure(Exception(formatHttpError(resp)))
+      } catch (e: Exception) {
+        restorePreviousToken(previous)
+        throw e
       }
     } catch (e: Exception) {
       Result.failure(Exception(TokenValidator.sanitizeForLog(e.message ?: "OAuth poll failed")))
