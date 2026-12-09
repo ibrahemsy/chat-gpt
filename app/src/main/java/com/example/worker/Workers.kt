@@ -234,7 +234,7 @@ class FollowUpSchedulerWorker(
           ?: container.messageRepository.getDefaultOrFirst()
           ?: continue
 
-      container.schedulerRepository.markTriggered(schedule.id, now)
+      container.schedulerRepository.markReminderPrepared(schedule.id, now)
       container.historyRepository.logEvent(
         projectId = project.id,
         eventType = ActivityEventType.SCHEDULER,
