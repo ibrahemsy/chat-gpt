@@ -97,6 +97,7 @@ fun ControllerTopBar(
   onBack: (() -> Unit)? = null,
   actions: @Composable () -> Unit = {},
 ) {
+  val strings = LocalAppStrings.current
   TopAppBar(
     title = {
       Text(
@@ -111,7 +112,7 @@ fun ControllerTopBar(
         IconButton(onClick = onBack, modifier = Modifier.testTag("top_bar_back")) {
           Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Back",
+            contentDescription = strings.back,
           )
         }
       }
