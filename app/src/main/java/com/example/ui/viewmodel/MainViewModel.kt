@@ -540,6 +540,8 @@ class MainViewModel(
 
   fun confirmHandoffManuallySent() {
     val session = _handoffSession.value ?: return
+    // Ignore repeated taps while the confirmation is being persisted.
+    if (HandoffStage.USER_CONFIRMED_SENT in session.completedStages) return
     _handoffSession.update {
       it?.copy(completedStages = it.completedStages + HandoffStage.USER_CONFIRMED_SENT)
     }
