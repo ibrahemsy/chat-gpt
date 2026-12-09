@@ -1,11 +1,35 @@
-<div align="center">
+# ChatGPT Project Controller
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Independent Android application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, **Retrofit/OkHttp**, and **WorkManager** to monitor GitHub repositories and streamline reusable follow-up instructions for ChatGPT.
 
-  <h1>Built with AI Studio</h2>
+## Features
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Main Dashboard**: Active project overview, real GitHub latest commit, open pull requests count, latest GitHub Actions status, last successful build, API rate-limit status, and follow-up activity history.
+- **Follow-Up Message Manager**: Create, edit, duplicate, search, filter, delete, and switch default instructions anytime. Pre-seeded with:
+  > `تابع العمل واستكمل المشروع وسلمني التطبيق جاهز للعمل و النشر`
+- **Transparent ChatGPT Handoff**: Copy to clipboard, share via Android Share Sheet, open the ChatGPT app (or `https://chatgpt.com`), and track explicit stages (`Prepared -> Copied -> Shared -> ChatGPT Opened -> Manually Sent by User`) without fake automated injection.
+- **GitHub Integration**: Connect via Fine-Grained Personal Access Token (read-only) or GitHub OAuth Device Flow. Inspect repository info, branches, commits, pull requests, workflows, runs, jobs, and logs (when token permissions allow).
+- **Project Monitoring & Notifications**: Configurable periodic checks via WorkManager with individual toggles for failed Actions, new commits, new PRs, PR status changes, scheduled reminders, and connection alerts.
+- **Follow-Up Scheduler**: Per-project schedule with interval, max repetitions, active time window, pause/resume, next scheduled timestamp, and one-tap reminder notifications.
+- **Bilingual UI (Arabic RTL & English LTR)**: Instant in-app language switching and Light/Dark/System themes.
+- **Security**: Tokens encrypted via `AndroidKeyStore` AES-256-GCM, cloud backups disabled (`android:allowBackup="false"`), zero hardcoded secrets, and automatic token redaction from logs/errors.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Setup & Configuration
 
-</div>
+1. No hardcoded secrets or tokens are included in the repository.
+2. Open **Settings → GitHub Connection** in the app and connect either:
+   - A GitHub Fine-Grained Personal Access Token with least-privilege **read-only** scopes (`Contents`, `Pull requests`, `Actions`, `Metadata`), or
+   - Your own GitHub OAuth App **Client ID** using the built-in Device Flow.
+3. Initial monitored project configured out of the box (read-only): `https://github.com/gfa437926-tech/metra2027`.
+
+## Build & Verification
+
+Run unit and Robolectric tests:
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+Build a release APK:
+```bash
+./gradlew :app:assembleRelease
+```

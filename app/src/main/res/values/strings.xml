@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">ChatGPT Project Controller</string>
+    <string name="notif_channel_ci_name">GitHub Actions &amp; Builds</string>
+    <string name="notif_channel_ci_desc">Alerts for failed or completed GitHub Actions workflow runs</string>
+    <string name="notif_channel_repo_name">Repository Activity</string>
+    <string name="notif_channel_repo_desc">Alerts for new commits and pull request updates</string>
+    <string name="notif_channel_scheduler_name">Follow-up Reminders</string>
+    <string name="notif_channel_scheduler_desc">Scheduled reminders with one-tap ChatGPT handoff</string>
+    <string name="notif_channel_connection_name">Monitoring Status</string>
+    <string name="notif_channel_connection_desc">Alerts for GitHub API rate limits or connection issues</string>
+</resources>

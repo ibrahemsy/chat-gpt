@@ -1,0 +1,6 @@
+{
+  "name": "ChatGPT Project Controller",
+  "description": "Manage GitHub projects, monitor CI/CD activity, and prepare reusable follow-up instructions for ChatGPT.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
