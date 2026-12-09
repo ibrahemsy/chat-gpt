@@ -133,9 +133,9 @@ class AndroidKeystoreTokenStore(
   private fun encrypt(plainText: String): String {
     val key = getOrCreateKey()
     if (key == null) {
-      // Fallback obfuscation only if AndroidKeyStore is absent (e.g., host JVM Robolectric)
-      val encoded = Base64.encodeToString(plainText.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
-      return "FALLBACK:$encoded"
+      // Fail closed: Base64 is encoding, not encryption. Never persist credentials
+      // in a reversible plaintext representation when AndroidKeyStore is unavailable.
+      throw IllegalStateException("Secure credential storage is unavailable on this device")
     }
     val cipher = Cipher.getInstance(TRANSFORMATION)
     cipher.init(Cipher.ENCRYPT_MODE, key)
@@ -158,10 +158,6 @@ class AndroidKeystoreTokenStore(
           val cipher = Cipher.getInstance(TRANSFORMATION)
           cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
           String(cipher.doFinal(cipherBytes), Charsets.UTF_8)
-        }
-        payload.startsWith("FALLBACK:") -> {
-          val raw = payload.removePrefix("FALLBACK:")
-          String(Base64.decode(raw, Base64.NO_WRAP), Charsets.UTF_8)
         }
         else -> null
       }
