@@ -50,6 +50,9 @@ jobs:
       - name: Run unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
 
+      - name: Compile Android instrumented tests
+        run: ./gradlew --no-daemon assembleDebugAndroidTest
+
       - name: Generate ephemeral debug signing key
         run: |
           keytool -genkeypair -v \
