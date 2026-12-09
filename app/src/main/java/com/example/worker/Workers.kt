@@ -254,6 +254,7 @@ class FollowUpSchedulerWorker(
           body = "Tap to copy/share '${message.title}' and open ChatGPT",
           projectId = project.id,
           messageId = message.id,
+          scheduleId = schedule.id,
         )
       }
     }
