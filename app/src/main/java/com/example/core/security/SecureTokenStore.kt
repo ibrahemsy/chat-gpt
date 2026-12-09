@@ -103,6 +103,7 @@ class AndroidKeystoreTokenStore(
 
   override fun isHardwareBackedOrEncrypted(): Boolean = usingKeystore
 
+  @Synchronized
   private fun getOrCreateKey(): SecretKey? {
     return try {
       val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
@@ -124,7 +125,7 @@ class AndroidKeystoreTokenStore(
       keyGen.init(spec)
       usingKeystore = true
       keyGen.generateKey()
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
       usingKeystore = false
       null
     }
@@ -161,7 +162,7 @@ class AndroidKeystoreTokenStore(
         }
         else -> null
       }
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
       null
     }
   }
