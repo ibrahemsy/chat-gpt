@@ -28,7 +28,7 @@ Independent Android application built with **Kotlin**, **Jetpack Compose**, **Ma
 1. No hardcoded secrets or tokens are included in the repository.
 2. Open **Settings → GitHub Connection** in the app and connect either:
    - A GitHub Fine-Grained Personal Access Token with least-privilege **read-only** scopes (`Contents`, `Pull requests`, `Actions`, `Metadata`), or
-   - Your own GitHub OAuth App **Client ID** using the built-in Device Flow.
+   - Your own GitHub OAuth App **Client ID** using the built-in Device Flow (`public_repo read:user`, public repositories only). Use a Fine-Grained PAT with read-only repository access for private repositories.
 3. Initial monitored project configured out of the box (read-only): `https://github.com/gfa437926-tech/metra2027`.
 
 ## Build & Verification
