@@ -87,7 +87,7 @@ interface GitHubOAuthService {
   @POST("login/device/code")
   suspend fun requestDeviceCode(
     @Field("client_id") clientId: String,
-    @Field("scope") scope: String = "repo read:user",
+    @Field("scope") scope: String = "public_repo read:user",
   ): RetrofitResponse<GitHubDeviceCodeResponseDto>
 
   @FormUrlEncoded
