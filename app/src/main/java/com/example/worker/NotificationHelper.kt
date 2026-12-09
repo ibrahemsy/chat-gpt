@@ -22,6 +22,7 @@ object NotificationHelper {
 
   const val EXTRA_HANDOFF_PROJECT_ID = "extra_handoff_project_id"
   const val EXTRA_HANDOFF_MESSAGE_ID = "extra_handoff_message_id"
+  const val EXTRA_HANDOFF_SCHEDULE_ID = "extra_handoff_schedule_id"
 
   fun ensureChannels(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -74,6 +75,7 @@ object NotificationHelper {
     body: String,
     projectId: Long? = null,
     messageId: Long? = null,
+    scheduleId: Long? = null,
   ) {
     if (!hasNotificationPermission(context)) return
     ensureChannels(context)
@@ -83,6 +85,7 @@ object NotificationHelper {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         if (projectId != null) putExtra(EXTRA_HANDOFF_PROJECT_ID, projectId)
         if (messageId != null) putExtra(EXTRA_HANDOFF_MESSAGE_ID, messageId)
+        if (scheduleId != null) putExtra(EXTRA_HANDOFF_SCHEDULE_ID, scheduleId)
       }
     val pendingIntent =
       PendingIntent.getActivity(
