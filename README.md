@@ -14,6 +14,15 @@ Independent Android application built with **Kotlin**, **Jetpack Compose**, **Ma
 - **Bilingual UI (Arabic RTL & English LTR)**: Instant in-app language switching and Light/Dark/System themes.
 - **Security**: Tokens encrypted via `AndroidKeyStore` AES-256-GCM, cloud backups disabled (`android:allowBackup="false"`), zero hardcoded secrets, and automatic token redaction from logs/errors.
 
+## Runtime Independence (Built-in App)
+
+- The application does not download, install, or load executable libraries, plugins, scripts, or code modules after installation.
+- Android runtime dependencies declared by Gradle are resolved at build time and packaged into the APK/AAB; they are not fetched from Maven/Gradle servers when the installed app starts.
+- Core project data, message templates, schedule definitions, and history are stored locally using Room/DataStore and remain available without a network connection.
+- Network access is used only for explicitly configured online features such as GitHub repository monitoring/authentication. Those features necessarily require GitHub connectivity; they do not download app libraries or executable code.
+- ChatGPT handoff is a user-controlled Android share/open action. The app does not inject messages into ChatGPT or silently send user content.
+- No WebView/CDN JavaScript runtime, remote code loading, dynamic feature delivery, or third-party script loader is part of the application architecture.
+
 ## Setup & Configuration
 
 1. No hardcoded secrets or tokens are included in the repository.
