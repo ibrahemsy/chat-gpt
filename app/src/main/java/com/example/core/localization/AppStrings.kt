@@ -289,7 +289,7 @@ val EnglishStrings =
     testConnection = "Test Connection",
     disconnectGitHub = "Disconnect & Revoke",
     leastPrivilegeNote =
-      "Least-privilege access: Use read-only Contents, Pull Requests, and Actions permissions. Tokens are encrypted via Android Keystore.",
+      "Recommended: use a Fine-Grained PAT with read-only repository permissions. OAuth Device Flow requests public-repository access only; use a read-only Fine-Grained PAT for private repositories. Tokens are encrypted via Android Keystore.",
     repoDetailsTitle = "Repository Details",
     branchesTitle = "Branches",
     pullRequestsTitle = "Pull Requests",
@@ -479,7 +479,7 @@ val ArabicStrings =
     testConnection = "اختبار الاتصال",
     disconnectGitHub = "فصل الحساب وإلغاء الرمز",
     leastPrivilegeNote =
-      "أقل صلاحيات مطلوبة: قراءة المحتوى وطلبات السحب و Actions فقط. يتم تشفير الرمز عبر Android Keystore.",
+      "الموصى به: استخدم Fine-Grained PAT بصلاحيات قراءة فقط. يطلب OAuth صلاحية المستودعات العامة فقط؛ استخدم Fine-Grained PAT بصلاحية قراءة للوصول إلى المستودعات الخاصة. يتم تشفير الرمز عبر Android Keystore.",
     repoDetailsTitle = "تفاصيل المستودع",
     branchesTitle = "الفروع",
     pullRequestsTitle = "طلبات السحب (Pull Requests)",
