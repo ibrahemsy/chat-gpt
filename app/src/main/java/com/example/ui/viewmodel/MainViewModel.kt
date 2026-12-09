@@ -49,6 +49,7 @@ data class HandoffSession(
   val messageId: Long?,
   val messageTitle: String,
   val messageText: String,
+  val scheduleId: Long? = null,
   val completedStages: Set<HandoffStage> = setOf(HandoffStage.PREPARED),
 )
 
@@ -414,7 +415,7 @@ class MainViewModel(
   }
 
   // ChatGPT Handoff Session Management
-  fun startHandoff(message: FollowUpMessage? = null, extraContext: String? = null) {
+  fun startHandoff(message: FollowUpMessage? = null, extraContext: String? = null, scheduleId: Long? = null) {
     viewModelScope.launch {
       val project = activeProject.value
       val resolvedMsg =
@@ -433,6 +434,7 @@ class MainViewModel(
           messageId = resolvedMsg?.id,
           messageTitle = title,
           messageText = fullText,
+          scheduleId = scheduleId,
           completedStages = setOf(HandoffStage.PREPARED),
         )
       historyRepo.logEvent(
@@ -446,7 +448,7 @@ class MainViewModel(
     }
   }
 
-  fun startHandoffFromDeepLink(projectId: Long, messageId: Long) {
+  fun startHandoffFromDeepLink(projectId: Long, messageId: Long, scheduleId: Long? = null) {
     viewModelScope.launch {
       val project = projectRepo.getById(projectId) ?: activeProject.value
       val msg = messageRepo.getById(messageId) ?: messageRepo.getDefaultOrFirst()
@@ -457,6 +459,7 @@ class MainViewModel(
             messageId = msg.id,
             messageTitle = msg.title,
             messageText = msg.content,
+            scheduleId = scheduleId,
             completedStages = setOf(HandoffStage.PREPARED),
           )
       }
@@ -541,6 +544,7 @@ class MainViewModel(
       it?.copy(completedStages = it.completedStages + HandoffStage.USER_CONFIRMED_SENT)
     }
     viewModelScope.launch {
+      session.scheduleId?.let { schedulerRepo.markTriggered(it, System.currentTimeMillis()) }
       historyRepo.logEvent(
         projectId = session.project?.id,
         eventType = ActivityEventType.HANDOFF,
@@ -614,8 +618,9 @@ class MainViewModel(
           body = "Tap to copy/share '${msg.title}' and open ChatGPT",
           projectId = project?.id,
           messageId = msg.id,
+          scheduleId = effectiveId,
         )
-        startHandoff(msg)
+        startHandoff(msg, scheduleId = effectiveId)
       }
     }
   }
