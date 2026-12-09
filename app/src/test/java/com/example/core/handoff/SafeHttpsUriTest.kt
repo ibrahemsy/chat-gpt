@@ -34,6 +34,6 @@ class SafeHttpsUriTest {
   fun rejectsBlankAndControlCharacterInput() {
     assertNull(parseSafeHttpsUri(""))
     assertNull(parseSafeHttpsUri("   "))
-    assertNull(parseSafeHttpsUri("https://example.com/\\nheader"))
+    assertNull(parseSafeHttpsUri("https://example.com/\nheader"))
   }
 }
