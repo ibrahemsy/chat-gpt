@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.ProjectControllerApp
 import com.example.core.handoff.ChatGptHandoffManager
+import com.example.core.localization.stringsFor
 import com.example.data.local.AppDatabase
 import com.example.data.local.AppPreferencesDataStore
 import com.example.data.remote.GitHubDeviceCodeResponseDto
@@ -671,7 +672,7 @@ class MainViewModel(
             DeviceOAuthUiState(
               isLoading = false,
               deviceCode = dto,
-              statusMessage = "Enter code ${dto.userCode} at ${dto.verificationUri}",
+              statusMessage = stringsFor(preferences.value.language).oauthEnterCodeAt.format(dto.userCode, dto.verificationUri),
             )
         },
         onFailure = { err ->
@@ -691,7 +692,7 @@ class MainViewModel(
         onSuccess = { dto ->
           if (!dto.accessToken.isNullOrBlank()) {
             _deviceOAuthState.value =
-              DeviceOAuthUiState(isLoading = false, statusMessage = "OAuth connected!")
+              DeviceOAuthUiState(isLoading = false, statusMessage = stringsFor(preferences.value.language).oauthConnected)
             historyRepo.logEvent(
               eventType = ActivityEventType.SECURITY,
               title = "GitHub OAuth connected",
@@ -700,12 +701,13 @@ class MainViewModel(
             )
             refreshActiveProjectFromGitHub(logEvent = false)
           } else {
+            val strings = stringsFor(preferences.value.language)
             val oauthMessage = when (dto.error) {
-              "authorization_pending" -> "Waiting for approval in GitHub. Enter the displayed code to continue."
-              "slow_down" -> "GitHub asked the app to slow down. Try again after a longer wait."
-              "expired_token" -> "This device code has expired. Start the GitHub connection again."
-              "access_denied" -> "GitHub authorization was denied."
-              else -> dto.errorDescription ?: dto.error ?: "Authorization is still pending."
+              "authorization_pending" -> strings.oauthWaitingApproval
+              "slow_down" -> strings.oauthSlowDown
+              "expired_token" -> strings.oauthExpired
+              "access_denied" -> strings.oauthDenied
+              else -> dto.errorDescription ?: dto.error ?: strings.oauthPendingFallback
             }
             _deviceOAuthState.update {
               it.copy(
