@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import java.net.URI
+import java.net.URISyntaxException
 
 data class OpenChatGptResult(
   val launched: Boolean,
@@ -21,7 +23,7 @@ object ChatGptHandoffManager {
         ?: return false
       clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
       true
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
       false
     }
   }
@@ -39,7 +41,7 @@ object ChatGptHandoffManager {
         }
       context.startActivity(chooser)
       true
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
       false
     }
   }
@@ -59,28 +61,47 @@ object ChatGptHandoffManager {
         context.startActivity(webIntent)
         OpenChatGptResult(launched = true, usedNativeApp = false)
       }
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
       OpenChatGptResult(launched = false, usedNativeApp = false)
     }
   }
 
   fun openExternalUrl(context: Context, url: String): Boolean {
-    // Only launch absolute HTTPS URLs with a host; reject cleartext and malformed URLs.
-    val uri = Uri.parse(url)
-    if (!uri.scheme.equals("https", ignoreCase = true) ||
-      uri.host.isNullOrBlank() ||
-      uri.userInfo != null
-    ) return false
-
+    val safeUri = parseSafeHttpsUri(url) ?: return false
     return try {
       val intent =
-        Intent(Intent.ACTION_VIEW, uri).apply {
+        Intent(Intent.ACTION_VIEW, safeUri).apply {
           addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
       context.startActivity(intent)
       true
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
       false
     }
+  }
+}
+
+/**
+ * Accept only syntactically valid absolute HTTPS URLs with a DNS/IP host.
+ * Reject credentials, malformed ports, opaque URIs, and control characters.
+ */
+internal fun parseSafeHttpsUri(value: String): Uri? {
+  if (value.isBlank() || value.any { it.isISOControl() }) return null
+
+  return try {
+    val parsed = URI(value)
+    if (!parsed.isAbsolute ||
+      !parsed.scheme.equals("https", ignoreCase = true) ||
+      parsed.isOpaque ||
+      parsed.rawUserInfo != null ||
+      parsed.host.isNullOrBlank() ||
+      parsed.port !in -1..65535
+    ) return null
+
+    Uri.parse(parsed.toASCIIString())
+  } catch (_: URISyntaxException) {
+    null
+  } catch (_: IllegalArgumentException) {
+    null
   }
 }
