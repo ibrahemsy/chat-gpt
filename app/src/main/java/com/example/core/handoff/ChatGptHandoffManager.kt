@@ -70,7 +70,7 @@ object ChatGptHandoffManager {
     val safeUri = parseSafeHttpsUri(url) ?: return false
     return try {
       val intent =
-        Intent(Intent.ACTION_VIEW, safeUri).apply {
+        Intent(Intent.ACTION_VIEW, Uri.parse(safeUri.toASCIIString())).apply {
           addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
       context.startActivity(intent)
@@ -85,7 +85,7 @@ object ChatGptHandoffManager {
  * Accept only syntactically valid absolute HTTPS URLs with a DNS/IP host.
  * Reject credentials, malformed ports, opaque URIs, and control characters.
  */
-internal fun parseSafeHttpsUri(value: String): Uri? {
+internal fun parseSafeHttpsUri(value: String): URI? {
   if (value.isBlank() || value.any { it.isISOControl() }) return null
 
   return try {
@@ -98,7 +98,7 @@ internal fun parseSafeHttpsUri(value: String): Uri? {
       parsed.port !in -1..65535
     ) return null
 
-    Uri.parse(parsed.toASCIIString())
+    parsed
   } catch (_: URISyntaxException) {
     null
   } catch (_: IllegalArgumentException) {
