@@ -65,10 +65,16 @@ object ChatGptHandoffManager {
   }
 
   fun openExternalUrl(context: Context, url: String): Boolean {
-    if (!url.startsWith("https://") && !url.startsWith("http://")) return false
+    // Only launch absolute HTTPS URLs with a host; reject cleartext and malformed URLs.
+    val uri = Uri.parse(url)
+    if (!uri.scheme.equals("https", ignoreCase = true) ||
+      uri.host.isNullOrBlank() ||
+      uri.userInfo != null
+    ) return false
+
     return try {
       val intent =
-        Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        Intent(Intent.ACTION_VIEW, uri).apply {
           addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
       context.startActivity(intent)
