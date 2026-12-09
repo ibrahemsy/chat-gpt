@@ -5,6 +5,9 @@ import com.example.domain.model.AppLanguage
 
 data class AppStrings(
   val appTitle: String,
+  val back: String,
+  val copyCodeAndOpen: String,
+  val fetchJobLogs: String,
   val navDashboard: String,
   val navProjects: String,
   val navMessages: String,
@@ -190,6 +193,9 @@ data class AppStrings(
 val EnglishStrings =
   AppStrings(
     appTitle = "ChatGPT Project Controller",
+    back = "Back",
+    copyCodeAndOpen = "Copy Code & Open",
+    fetchJobLogs = "Fetch Job Logs",
     navDashboard = "Dashboard",
     navProjects = "Projects",
     navMessages = "Messages",
@@ -371,6 +377,9 @@ val EnglishStrings =
 val ArabicStrings =
   AppStrings(
     appTitle = "ChatGPT Project Controller",
+    back = "رجوع",
+    copyCodeAndOpen = "نسخ الرمز وفتح",
+    fetchJobLogs = "جلب سجلات المهمة",
     navDashboard = "الرئيسية",
     navProjects = "المشاريع",
     navMessages = "الرسائل",
