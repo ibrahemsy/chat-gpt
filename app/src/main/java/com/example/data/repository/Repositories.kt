@@ -309,8 +309,10 @@ class GitHubRepository(
       return Result.failure(IllegalArgumentException("Invalid token format (${validation.errorKey})"))
     }
     val previous = tokenStore.getGitHubToken()
-    tokenStore.saveGitHubToken(rawToken.trim())
     return try {
+      // Credential storage can fail when AndroidKeyStore is unavailable; keep that
+      // failure inside Result so the UI can report it without crashing the screen.
+      tokenStore.saveGitHubToken(rawToken.trim())
       val response = api.getAuthenticatedUser()
       if (response.isSuccessful && response.body() != null) {
         val dto = response.body()!!
