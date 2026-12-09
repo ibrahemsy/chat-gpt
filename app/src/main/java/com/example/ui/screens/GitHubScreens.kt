@@ -136,13 +136,13 @@ fun GitHubConnectionScreen(
           }
           if (hasToken) {
             Text(
-              text = "Token: $maskedToken",
+              text = "${strings.tokenLabel}: $maskedToken",
               style = MaterialTheme.typography.labelSmall,
               fontFamily = MonoFontFamily,
             )
             preferences.githubScopes?.takeIf { it.isNotBlank() }?.let {
               Text(
-                text = "Scopes: $it",
+                text = "${strings.scopesLabel}: $it",
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = MonoFontFamily,
               )
@@ -240,7 +240,7 @@ fun GitHubConnectionScreen(
             ) {
               Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                  text = "Code: ${dc.userCode}",
+                  text = "${strings.codeLabel}: ${dc.userCode}",
                   style = MaterialTheme.typography.titleLarge,
                   fontFamily = MonoFontFamily,
                   color = MaterialTheme.colorScheme.primary,
