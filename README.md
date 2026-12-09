@@ -8,11 +8,17 @@ Independent Android application built with **Kotlin**, **Jetpack Compose**, **Ma
 - **Follow-Up Message Manager**: Create, edit, duplicate, search, filter, delete, and switch default instructions anytime. Pre-seeded with:
   > `تابع العمل واستكمل المشروع وسلمني التطبيق جاهز للعمل و النشر`
 - **Transparent ChatGPT Handoff**: Copy to clipboard, share via Android Share Sheet, open the ChatGPT app (or `https://chatgpt.com`), and track explicit stages (`Prepared -> Copied -> Shared -> ChatGPT Opened -> Manually Sent by User`) without fake automated injection.
-- **GitHub Integration**: Connect via Fine-Grained Personal Access Token (read-only) or GitHub OAuth Device Flow (public repositories only; the flow requests `public_repo read:user`). Use a Fine-Grained PAT with read-only permissions for private repositories. Inspect repository info, branches, commits, pull requests, workflows, runs, jobs, and logs (when token permissions allow).
+- **GitHub Integration**: Each installation connects to its user's own GitHub account via Fine-Grained Personal Access Token (read-only) or GitHub OAuth Device Flow (public repositories only; the flow requests `public_repo read:user`). Use a Fine-Grained PAT with read-only permissions for private repositories. Inspect repository info, branches, commits, pull requests, workflows, runs, jobs, and logs (when token permissions allow).
 - **Project Monitoring & Notifications**: Configurable periodic checks via WorkManager with individual toggles for failed Actions, new commits, new PRs, PR status changes, scheduled reminders, and connection alerts.
 - **Follow-Up Scheduler**: Per-project schedule with interval, max repetitions, active time window, pause/resume, next scheduled timestamp, and one-tap reminder notifications.
 - **Bilingual UI (Arabic RTL & English LTR)**: Instant in-app language switching and Light/Dark/System themes.
 - **Security**: Tokens encrypted via `AndroidKeyStore` AES-256-GCM, cloud backups disabled (`android:allowBackup="false"`), zero hardcoded secrets, and automatic token redaction from logs/errors.
+
+## ChatGPT Account Connection — Important
+
+The current build offers a transparent ChatGPT handoff, **not** a connected ChatGPT identity. OpenAI's "Sign in with ChatGPT" is available to supported partner applications and selected integrations; an Android app cannot claim that it supports this flow without OpenAI's applicable approval and official integration contract. Until then, the app must show ChatGPT as not connected and offer manual copy/share/open.
+
+Do not ask users for their ChatGPT password. Do not mislabel an OpenAI API key as a ChatGPT login: API billing is separate from ChatGPT subscription billing. Do not embed a shared API key in the APK. See [per-user account linking requirements](docs/ACCOUNT_LINKING.md).
 
 ## Runtime Independence (Built-in App)
 
