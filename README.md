@@ -8,7 +8,7 @@ Independent Android application built with **Kotlin**, **Jetpack Compose**, **Ma
 - **Follow-Up Message Manager**: Create, edit, duplicate, search, filter, delete, and switch default instructions anytime. Pre-seeded with:
   > `تابع العمل واستكمل المشروع وسلمني التطبيق جاهز للعمل و النشر`
 - **Transparent ChatGPT Handoff**: Copy to clipboard, share via Android Share Sheet, open the ChatGPT app (or `https://chatgpt.com`), and track explicit stages (`Prepared -> Copied -> Shared -> ChatGPT Opened -> Manually Sent by User`) without fake automated injection.
-- **GitHub Integration**: Connect via Fine-Grained Personal Access Token (read-only) or GitHub OAuth Device Flow. Inspect repository info, branches, commits, pull requests, workflows, runs, jobs, and logs (when token permissions allow).
+- **GitHub Integration**: Connect via Fine-Grained Personal Access Token (read-only) or GitHub OAuth Device Flow (public repositories only; the flow requests `public_repo read:user`). Use a Fine-Grained PAT with read-only permissions for private repositories. Inspect repository info, branches, commits, pull requests, workflows, runs, jobs, and logs (when token permissions allow).
 - **Project Monitoring & Notifications**: Configurable periodic checks via WorkManager with individual toggles for failed Actions, new commits, new PRs, PR status changes, scheduled reminders, and connection alerts.
 - **Follow-Up Scheduler**: Per-project schedule with interval, max repetitions, active time window, pause/resume, next scheduled timestamp, and one-tap reminder notifications.
 - **Bilingual UI (Arabic RTL & English LTR)**: Instant in-app language switching and Light/Dark/System themes.
