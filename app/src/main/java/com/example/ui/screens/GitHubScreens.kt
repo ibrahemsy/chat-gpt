@@ -251,7 +251,7 @@ fun GitHubConnectionScreen(
                     ChatGptHandoffManager.openExternalUrl(context, dc.verificationUri)
                   }
                 ) {
-                  Text("Copy Code & Open ${dc.verificationUri}")
+                  Text("${strings.copyCodeAndOpen} ${dc.verificationUri}")
                 }
               }
             }
@@ -728,7 +728,7 @@ fun GitHubActionsScreen(
                 )
               }
               TextButton(onClick = { onLoadJobLogs(job.id) }) {
-                Text("Fetch Job Logs")
+                Text(strings.fetchJobLogs)
               }
             }
           }
