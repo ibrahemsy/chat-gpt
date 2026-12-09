@@ -700,10 +700,19 @@ class MainViewModel(
             )
             refreshActiveProjectFromGitHub(logEvent = false)
           } else {
+            val oauthMessage = when (dto.error) {
+              "authorization_pending" -> "Waiting for approval in GitHub. Enter the displayed code to continue."
+              "slow_down" -> "GitHub asked the app to slow down. Try again after a longer wait."
+              "expired_token" -> "This device code has expired. Start the GitHub connection again."
+              "access_denied" -> "GitHub authorization was denied."
+              else -> dto.errorDescription ?: dto.error ?: "Authorization is still pending."
+            }
             _deviceOAuthState.update {
               it.copy(
                 isLoading = false,
-                errorMessage = dto.errorDescription ?: dto.error ?: "Authorization still pending",
+                statusMessage = if (dto.error == "authorization_pending" || dto.error == "slow_down") oauthMessage else null,
+                errorMessage = if (dto.error == "authorization_pending" || dto.error == "slow_down") null else oauthMessage,
+                deviceCode = if (dto.error == "expired_token" || dto.error == "access_denied") null else it.deviceCode,
               )
             }
           }
