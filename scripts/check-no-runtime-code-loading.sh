@@ -7,13 +7,23 @@ if [[ ! -d "$SOURCE_DIR" ]]; then
   exit 1
 fi
 
-# Runtime-loaded executable code is prohibited. Normal Android/Jetpack libraries
-# packaged into the APK at build time are allowed.
-PATTERN='DexClassLoader|PathClassLoader|InMemoryDexClassLoader|URLClassLoader|SplitInstallManager|ClassLoader[.]defineClass|loadDex[[:space:]]*\('
+# Runtime executable-code loading is prohibited. Android/Jetpack dependencies
+# resolved by Gradle and packaged into the APK at build time remain permitted.
+CODE_PATTERN='DexClassLoader|PathClassLoader|InMemoryDexClassLoader|URLClassLoader|SplitInstallManager|ClassLoader[.]defineClass|loadDex[[:space:]]*\(|System[.]loadLibrary|Runtime[.]getRuntime[[:space:]]*\([[:space:]]*\)[.]exec'
+WEB_PATTERN='android[.]webkit[.]WebView|WebView[[:space:]]*\(|addJavascriptInterface|evaluateJavascript[[:space:]]*\(|<WebView'
 
-if grep -R -n -E "$PATTERN" "$SOURCE_DIR" --include='*.kt' --include='*.java' --include='*.xml'; then
-  echo "SECURITY POLICY FAILED: runtime code-loading API detected." >&2
+if grep -R -n -E "$CODE_PATTERN" "$SOURCE_DIR" \
+  --include='*.kt' --include='*.java' --include='*.xml' --include='*.js' \
+  --include='*.mjs' --include='*.html'; then
+  echo "SECURITY POLICY FAILED: runtime executable-code loading API detected." >&2
   exit 1
 fi
 
-echo "Runtime code-loading policy passed: no dynamic executable-code loader found."
+if grep -R -n -E "$WEB_PATTERN" "$SOURCE_DIR" \
+  --include='*.kt' --include='*.java' --include='*.xml' --include='*.js' \
+  --include='*.mjs' --include='*.html'; then
+  echo "SECURITY POLICY FAILED: WebView/JavaScript bridge detected; remote script execution is not allowed." >&2
+  exit 1
+fi
+
+echo "Runtime independence policy passed: no dynamic code loader or WebView JavaScript bridge found."
