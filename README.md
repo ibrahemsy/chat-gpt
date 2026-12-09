@@ -33,12 +33,19 @@ Independent Android application built with **Kotlin**, **Jetpack Compose**, **Ma
 
 ## Build & Verification
 
-Run unit and Robolectric tests:
+Run unit and Robolectric tests, then build the local debug APK:
 ```bash
 ./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
 ```
 
-Build a release APK:
+Build and install a local debug APK (uses Gradle's standard local debug keystore automatically):
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:installDebug
+```
+
+Build a release APK (requires the owner's release signing key configuration):
 ```bash
 ./gradlew :app:assembleRelease
 ```
