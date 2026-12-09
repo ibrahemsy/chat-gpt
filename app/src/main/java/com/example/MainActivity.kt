@@ -98,8 +98,9 @@ class MainActivity : ComponentActivity() {
     if (intent == null) return
     val projId = intent.getLongExtra(NotificationHelper.EXTRA_HANDOFF_PROJECT_ID, -1L)
     val msgId = intent.getLongExtra(NotificationHelper.EXTRA_HANDOFF_MESSAGE_ID, -1L)
+    val scheduleId = intent.getLongExtra(NotificationHelper.EXTRA_HANDOFF_SCHEDULE_ID, -1L)
     if (projId > 0L && msgId > 0L) {
-      viewModel.startHandoffFromDeepLink(projId, msgId)
+      viewModel.startHandoffFromDeepLink(projId, msgId, scheduleId.takeIf { it > 0L })
     }
   }
 }
