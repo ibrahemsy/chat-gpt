@@ -264,7 +264,7 @@ fun SecurityScreen(
             color = if (hasToken) StatusSuccessColor else MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
-            text = "Keystore active: $isHardwareEncrypted • Cloud backup: disabled",
+            text = "${strings.keystoreActiveLabel}: $isHardwareEncrypted • ${strings.cloudBackupDisabledLabel}",
             style = MaterialTheme.typography.labelSmall,
             fontFamily = MonoFontFamily,
           )
@@ -286,7 +286,7 @@ fun SecurityScreen(
           )
           preferences.githubScopes?.takeIf { it.isNotBlank() }?.let {
             Text(
-              text = "Scopes: $it",
+              text = "${strings.scopesLabel}: $it",
               style = MaterialTheme.typography.labelSmall,
               fontFamily = MonoFontFamily,
             )
