@@ -184,6 +184,22 @@ class GitHubApiRepositoryTest {
   }
 
   @Test
+  fun `device oauth does not keep token when authenticated account verification fails`() = runTest {
+    val tokenStore = InMemoryTokenStore()
+    val repo = GitHubRepository(
+      FakeGitHubApiService(failWithCode = 401),
+      FakeOAuthService(),
+      tokenStore,
+      FakeAccountMetaStore(),
+    )
+
+    val result = repo.pollDeviceOAuthToken("client-id", "device-code")
+
+    assertTrue(result.isFailure)
+    assertFalse(tokenStore.hasGitHubToken())
+  }
+
+  @Test
   fun `github repository blocks redundant calls when rate limit remaining is exhausted`() = runTest {
     val metaStore = FakeAccountMetaStore()
     val tokenStore = InMemoryTokenStore()
