@@ -44,6 +44,9 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: Enforce built-in runtime policy
+        run: bash scripts/check-no-runtime-code-loading.sh
+
       - name: Run unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
 
