@@ -443,7 +443,7 @@ class GitHubRepository(
           username = user.login,
           avatarUrl = user.avatarUrl,
           authMethod = "GitHub OAuth Device Flow",
-          scopes = body.scope ?: "repo, read:user",
+          scopes = body.scope ?: "public_repo, read:user",
         )
         Result.success(body)
       } catch (e: Exception) {
