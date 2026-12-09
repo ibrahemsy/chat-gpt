@@ -256,6 +256,9 @@ fun GitHubConnectionScreen(
               }
             }
           }
+          deviceOAuthState.statusMessage?.let {
+            Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+          }
           deviceOAuthState.errorMessage?.let {
             Text(it, color = StatusFailureColor, style = MaterialTheme.typography.bodyMedium)
           }
