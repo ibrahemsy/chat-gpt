@@ -626,8 +626,12 @@ class GitHubRepository(
   }
 
   private fun restorePreviousToken(previous: String?) {
-    if (previous.isNullOrBlank()) tokenStore.clearGitHubToken()
-    else tokenStore.saveGitHubToken(previous)
+    // Restoration is best-effort: a broken/unavailable Keystore must not turn an
+    // authentication error into an uncaught exception on the UI coroutine.
+    runCatching {
+      if (previous.isNullOrBlank()) tokenStore.clearGitHubToken()
+      else tokenStore.saveGitHubToken(previous)
+    }
   }
 
   private fun <T> parseRateLimit(response: Response<T>?): GitHubRateLimit? {
