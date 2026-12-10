@@ -227,12 +227,28 @@ class SchedulerRepository(private val scheduleDao: ScheduleDao) {
     scheduleDao.upsert(current.copy(isPaused = paused, nextRunAt = nextRun, updatedAt = now))
   }
 
+  /**
+   * A reminder being prepared is not a completed follow-up: the user still has
+   * to send it in ChatGPT. Move the next reminder forward without consuming a
+   * repetition. Repetitions are reserved for an explicitly confirmed send.
+   */
+  suspend fun markReminderPrepared(id: Long, now: Long) {
+    val current = scheduleDao.getById(id) ?: return
+    val nextRun =
+      if (current.enabled && !current.isPaused) {
+        now + current.intervalMinutes.coerceAtLeast(1) * 60_000L
+      } else {
+        null
+      }
+    scheduleDao.upsert(current.copy(nextRunAt = nextRun, updatedAt = now))
+  }
+
   suspend fun markTriggered(id: Long, now: Long) {
     val current = scheduleDao.getById(id) ?: return
     val newCount = current.completedRepetitions + 1
     val reachedLimit = current.maxRepetitions > 0 && newCount >= current.maxRepetitions
     val stillEnabled = current.enabled && !reachedLimit
-    val nextRun = if (stillEnabled && !current.isPaused) now + current.intervalMinutes * 60_000L else null
+    val nextRun = if (stillEnabled && !current.isPaused) now + current.intervalMinutes.coerceAtLeast(1) * 60_000L else null
     scheduleDao.upsert(
       current.copy(
         completedRepetitions = newCount,
@@ -309,8 +325,10 @@ class GitHubRepository(
       return Result.failure(IllegalArgumentException("Invalid token format (${validation.errorKey})"))
     }
     val previous = tokenStore.getGitHubToken()
-    tokenStore.saveGitHubToken(rawToken.trim())
     return try {
+      // Credential storage can fail when AndroidKeyStore is unavailable; keep that
+      // failure inside Result so the UI can report it without crashing the screen.
+      tokenStore.saveGitHubToken(rawToken.trim())
       val response = api.getAuthenticatedUser()
       if (response.isSuccessful && response.body() != null) {
         val dto = response.body()!!
@@ -399,22 +417,38 @@ class GitHubRepository(
     return try {
       val resp = oauthApi.pollDeviceToken(clientId = clientId.trim(), deviceCode = deviceCode)
       val body = resp.body()
-      if (resp.isSuccessful && body != null) {
-        val token = body.accessToken
-        if (!token.isNullOrBlank()) {
-          tokenStore.saveGitHubToken(token)
-          val userRes = api.getAuthenticatedUser()
-          val user = userRes.body()
-          prefs.saveGitHubAccountMeta(
-            username = user?.login ?: "GitHub OAuth User",
-            avatarUrl = user?.avatarUrl,
-            authMethod = "GitHub OAuth Device Flow",
-            scopes = body.scope ?: "repo, read:user",
+      if (!resp.isSuccessful || body == null) {
+        return Result.failure(Exception(formatHttpError(resp)))
+      }
+
+      val token = body.accessToken
+      if (token.isNullOrBlank()) {
+        // Device Flow may return authorization_pending / slow_down while the
+        // user is still approving the request. Keep the polling state intact.
+        return Result.success(body)
+      }
+
+      val previous = tokenStore.getGitHubToken()
+      try {
+        tokenStore.saveGitHubToken(token)
+        val userRes = api.getAuthenticatedUser()
+        val user = userRes.body()
+        if (!userRes.isSuccessful || user == null || user.login.isBlank()) {
+          restorePreviousToken(previous)
+          return Result.failure(
+            Exception("GitHub issued a token but account verification failed (HTTP ${userRes.code()}).")
           )
         }
+        prefs.saveGitHubAccountMeta(
+          username = user.login,
+          avatarUrl = user.avatarUrl,
+          authMethod = "GitHub OAuth Device Flow",
+          scopes = body.scope ?: "public_repo, read:user",
+        )
         Result.success(body)
-      } else {
-        Result.failure(Exception(formatHttpError(resp)))
+      } catch (e: Exception) {
+        restorePreviousToken(previous)
+        throw e
       }
     } catch (e: Exception) {
       Result.failure(Exception(TokenValidator.sanitizeForLog(e.message ?: "OAuth poll failed")))
@@ -624,8 +658,12 @@ class GitHubRepository(
   }
 
   private fun restorePreviousToken(previous: String?) {
-    if (previous.isNullOrBlank()) tokenStore.clearGitHubToken()
-    else tokenStore.saveGitHubToken(previous)
+    // Restoration is best-effort: a broken/unavailable Keystore must not turn an
+    // authentication error into an uncaught exception on the UI coroutine.
+    runCatching {
+      if (previous.isNullOrBlank()) tokenStore.clearGitHubToken()
+      else tokenStore.saveGitHubToken(previous)
+    }
   }
 
   private fun <T> parseRateLimit(response: Response<T>?): GitHubRateLimit? {

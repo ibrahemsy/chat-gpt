@@ -93,6 +93,30 @@ class ControllerDomainAndSecurityTest {
   }
 
   @Test
+  fun `schedule evaluator handles overnight boundaries and unlimited repetitions`() {
+    val overnight = FollowUpSchedule(
+      id = 2,
+      projectId = 1,
+      messageId = 1,
+      enabled = true,
+      isPaused = false,
+      maxRepetitions = 0,
+      completedRepetitions = 500,
+      startHour = 22,
+      startMinute = 0,
+      stopHour = 6,
+      stopMinute = 0,
+      nextRunAt = null,
+    )
+
+    assertTrue(ScheduleEvaluator.shouldTriggerNow(overnight, 10_000L, 22, 0))
+    assertTrue(ScheduleEvaluator.shouldTriggerNow(overnight, 10_000L, 23, 59))
+    assertTrue(ScheduleEvaluator.shouldTriggerNow(overnight, 10_000L, 0, 0))
+    assertTrue(ScheduleEvaluator.shouldTriggerNow(overnight, 10_000L, 6, 0))
+    assertFalse(ScheduleEvaluator.shouldTriggerNow(overnight, 10_000L, 6, 1))
+  }
+
+  @Test
   fun `workflow run maps status and conclusion accurately`() {
     val ok = GitHubWorkflowRun(1, "CI", "completed", "success", "main", "abc", "push", 1, null, null, "")
     val fail = ok.copy(conclusion = "failure")

@@ -248,6 +248,12 @@ class PersistenceAndRepositoryTest {
     schedulerRepo.setPaused(id, false)
     assertFalse(schedulerRepo.getForProject(1)!!.isPaused)
 
+    schedulerRepo.markReminderPrepared(id, 5_000L)
+    val prepared = schedulerRepo.getForProject(1)!!
+    assertEquals("Preparing a reminder must not consume a completed repetition", 0, prepared.completedRepetitions)
+    assertEquals(5_000L + 30 * 60_000L, prepared.nextRunAt)
+    assertTrue(prepared.enabled)
+
     schedulerRepo.markTriggered(id, 10_000L)
     assertEquals(1, schedulerRepo.getForProject(1)!!.completedRepetitions)
     assertTrue(schedulerRepo.getForProject(1)!!.enabled)

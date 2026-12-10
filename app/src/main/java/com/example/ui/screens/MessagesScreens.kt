@@ -331,7 +331,7 @@ fun MessageEditorScreen(
       )
 
       Text(
-        text = "${content.length} chars",
+        text = "${content.length} ${strings.charactersLabel}",
         style = MaterialTheme.typography.labelSmall,
         fontFamily = MonoFontFamily,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

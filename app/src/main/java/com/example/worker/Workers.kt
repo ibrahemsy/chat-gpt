@@ -234,7 +234,7 @@ class FollowUpSchedulerWorker(
           ?: container.messageRepository.getDefaultOrFirst()
           ?: continue
 
-      container.schedulerRepository.markTriggered(schedule.id, now)
+      container.schedulerRepository.markReminderPrepared(schedule.id, now)
       container.historyRepository.logEvent(
         projectId = project.id,
         eventType = ActivityEventType.SCHEDULER,
@@ -254,6 +254,7 @@ class FollowUpSchedulerWorker(
           body = "Tap to copy/share '${message.title}' and open ChatGPT",
           projectId = project.id,
           messageId = message.id,
+          scheduleId = schedule.id,
         )
       }
     }

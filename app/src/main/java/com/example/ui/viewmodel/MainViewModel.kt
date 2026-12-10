@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.ProjectControllerApp
 import com.example.core.handoff.ChatGptHandoffManager
+import com.example.core.localization.stringsFor
 import com.example.data.local.AppDatabase
 import com.example.data.local.AppPreferencesDataStore
 import com.example.data.remote.GitHubDeviceCodeResponseDto
@@ -48,6 +49,7 @@ data class HandoffSession(
   val messageId: Long?,
   val messageTitle: String,
   val messageText: String,
+  val scheduleId: Long? = null,
   val completedStages: Set<HandoffStage> = setOf(HandoffStage.PREPARED),
 )
 
@@ -413,7 +415,7 @@ class MainViewModel(
   }
 
   // ChatGPT Handoff Session Management
-  fun startHandoff(message: FollowUpMessage? = null, extraContext: String? = null) {
+  fun startHandoff(message: FollowUpMessage? = null, extraContext: String? = null, scheduleId: Long? = null) {
     viewModelScope.launch {
       val project = activeProject.value
       val resolvedMsg =
@@ -432,6 +434,7 @@ class MainViewModel(
           messageId = resolvedMsg?.id,
           messageTitle = title,
           messageText = fullText,
+          scheduleId = scheduleId,
           completedStages = setOf(HandoffStage.PREPARED),
         )
       historyRepo.logEvent(
@@ -445,7 +448,7 @@ class MainViewModel(
     }
   }
 
-  fun startHandoffFromDeepLink(projectId: Long, messageId: Long) {
+  fun startHandoffFromDeepLink(projectId: Long, messageId: Long, scheduleId: Long? = null) {
     viewModelScope.launch {
       val project = projectRepo.getById(projectId) ?: activeProject.value
       val msg = messageRepo.getById(messageId) ?: messageRepo.getDefaultOrFirst()
@@ -456,6 +459,7 @@ class MainViewModel(
             messageId = msg.id,
             messageTitle = msg.title,
             messageText = msg.content,
+            scheduleId = scheduleId,
             completedStages = setOf(HandoffStage.PREPARED),
           )
       }
@@ -536,10 +540,13 @@ class MainViewModel(
 
   fun confirmHandoffManuallySent() {
     val session = _handoffSession.value ?: return
+    // Ignore repeated taps while the confirmation is being persisted.
+    if (HandoffStage.USER_CONFIRMED_SENT in session.completedStages) return
     _handoffSession.update {
       it?.copy(completedStages = it.completedStages + HandoffStage.USER_CONFIRMED_SENT)
     }
     viewModelScope.launch {
+      session.scheduleId?.let { schedulerRepo.markTriggered(it, System.currentTimeMillis()) }
       historyRepo.logEvent(
         projectId = session.project?.id,
         eventType = ActivityEventType.HANDOFF,
@@ -596,7 +603,7 @@ class MainViewModel(
       val project = projectRepo.getById(schedule.projectId)
       val msg = messageRepo.getById(schedule.messageId) ?: messageRepo.getDefaultOrFirst()
       if (msg != null) {
-        schedulerRepo.markTriggered(effectiveId, now)
+        schedulerRepo.markReminderPrepared(effectiveId, now)
         historyRepo.logEvent(
           projectId = schedule.projectId,
           eventType = ActivityEventType.SCHEDULER,
@@ -613,8 +620,9 @@ class MainViewModel(
           body = "Tap to copy/share '${msg.title}' and open ChatGPT",
           projectId = project?.id,
           messageId = msg.id,
+          scheduleId = effectiveId,
         )
-        startHandoff(msg)
+        startHandoff(msg, scheduleId = effectiveId)
       }
     }
   }
@@ -671,7 +679,7 @@ class MainViewModel(
             DeviceOAuthUiState(
               isLoading = false,
               deviceCode = dto,
-              statusMessage = "Enter code ${dto.userCode} at ${dto.verificationUri}",
+              statusMessage = stringsFor(preferences.value.language).oauthEnterCodeAt.format(dto.userCode, dto.verificationUri),
             )
         },
         onFailure = { err ->
@@ -691,7 +699,7 @@ class MainViewModel(
         onSuccess = { dto ->
           if (!dto.accessToken.isNullOrBlank()) {
             _deviceOAuthState.value =
-              DeviceOAuthUiState(isLoading = false, statusMessage = "OAuth connected!")
+              DeviceOAuthUiState(isLoading = false, statusMessage = stringsFor(preferences.value.language).oauthConnected)
             historyRepo.logEvent(
               eventType = ActivityEventType.SECURITY,
               title = "GitHub OAuth connected",
@@ -700,10 +708,20 @@ class MainViewModel(
             )
             refreshActiveProjectFromGitHub(logEvent = false)
           } else {
+            val strings = stringsFor(preferences.value.language)
+            val oauthMessage = when (dto.error) {
+              "authorization_pending" -> strings.oauthWaitingApproval
+              "slow_down" -> strings.oauthSlowDown
+              "expired_token" -> strings.oauthExpired
+              "access_denied" -> strings.oauthDenied
+              else -> dto.errorDescription ?: dto.error ?: strings.oauthPendingFallback
+            }
             _deviceOAuthState.update {
               it.copy(
                 isLoading = false,
-                errorMessage = dto.errorDescription ?: dto.error ?: "Authorization still pending",
+                statusMessage = if (dto.error == "authorization_pending" || dto.error == "slow_down") oauthMessage else null,
+                errorMessage = if (dto.error == "authorization_pending" || dto.error == "slow_down") null else oauthMessage,
+                deviceCode = if (dto.error == "expired_token" || dto.error == "access_denied") null else it.deviceCode,
               )
             }
           }
